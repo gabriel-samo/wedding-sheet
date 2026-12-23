@@ -85,6 +85,41 @@ There is also a chat in the terminal, without the page:
 uv run -m wedding_sheet.agent
 ```
 
+## Deploy
+
+The app runs on a small VPS at https://wedding.webstudio-os.com . It is behind a password, because every message spends API credit.
+
+```
+browser --https--> Caddy (on the server, gets the certificate)
+                      |
+                      v
+                 app container, reachable only at 127.0.0.1:8010
+                      |
+                      v
+                 volume with guests.db
+```
+
+On the server:
+
+```bash
+git clone https://github.com/gabriel-samo/wedding-sheet.git
+cd wedding-sheet
+nano .env                       # ANTHROPIC_API_KEY=... and APP_PASSWORD=...
+docker compose up -d --build
+```
+
+Then one block in the Caddyfile, and a reload:
+
+```
+wedding.example.com {
+        reverse_proxy 127.0.0.1:8010
+}
+```
+
+To update after a push: `git pull && docker compose up -d --build`. The guest table is in a Docker volume, so it survives the rebuild.
+
+When `APP_PASSWORD` is set, the browser shows its login box and every request needs the password (any user name). When it is empty, as on a laptop, the app is open.
+
 ## The files
 
 | File | What is in it |
@@ -92,14 +127,15 @@ uv run -m wedding_sheet.agent
 | `src/wedding_sheet/agent.py` | The model client, the system prompt and the agent loop |
 | `src/wedding_sheet/tools.py` | The four tools: their descriptions for the model and how they run |
 | `src/wedding_sheet/store.py` | The guest table in SQLite |
-| `src/wedding_sheet/api.py` | The web API (FastAPI): `GET /api/guests` and `POST /api/chat` |
+| `src/wedding_sheet/api.py` | The web API (FastAPI): `GET /api/guests`, `POST /api/chat` and the password check |
 | `src/wedding_sheet/static/index.html` | The page |
+| `Dockerfile`, `compose.yaml` | How the server builds and runs the app |
 
 The model is `claude-haiku-5-5`, called in the OpenAI API format through Anthropic's OpenAI-compatible endpoint.
 
 ## What it does not do yet
 
-- **No login.** Anyone who can reach the address can use it, and every message spends API credit. Do not put it on a public address without a password in front of it.
+- **One shared password, no accounts.** Everyone who has the password sees and edits the same list. There is no limit on how many messages a logged-in person can send.
 - **No "are you sure?" before a delete.** The agent removes a row as soon as it decides to.
 - **One list, one user.** There are no accounts and no separate weddings.
 - **The model can misread a request.** For example, it may count only "invited" rows as "has not answered" and leave out the "maybe" rows. The tool calls in the chat are there so you can check.
