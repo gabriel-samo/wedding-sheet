@@ -66,7 +66,7 @@ Each tool is described to the model by a Pydantic model. The same class does two
 You need [uv](https://docs.astral.sh/uv/) and an Anthropic API key.
 
 ```bash
-git clone <this repo>
+git clone https://github.com/gabriel-samo/wedding-sheet.git
 cd wedding-sheet
 cp .env.example .env      # then put your key in .env
 uv run wedding-sheet

@@ -1,7 +1,7 @@
 [project]
 name = "wedding-sheet"
 version = "0.1.0"
-description = "Add your description here"
+description = "A wedding guest list that you change by talking to an AI agent"
 readme = "README.md"
 authors = [
     { name = "Gabriel_Samo", email = "103880208+gabriel-samo@users.noreply.github.com" }
