@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    # The API key and the password come from a .env file next to this file. It is not in git.
+    env_file: .env
+    ports:
+      # Only the server itself can reach this port. The web server (Caddy) passes requests to it.
+      - "127.0.0.1:8010:8000"
+    volumes:
+      - guests:/data
+
+volumes:
+  guests:
